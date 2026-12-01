@@ -55,6 +55,34 @@ A demonstração pública usa adaptadores de ERP simulados e dados fictícios. O
 
 ---
 
+### 🧾 RPA de Conciliação e Faturamento — Python + Playwright
+
+Robô de back-office financeiro que lê faturas de fornecedores em PDF, **valida o CNPJ na Receita Federal** e lança cada fatura no módulo Contas a Pagar do [ERP Full-Stack](https://github.com/DeividiLuccasdev/erp-fullstack), com relatório Excel e resumo por e-mail ou Slack/Teams no final.
+
+**E-mail (IMAP) ou pasta → PDF → Regex → BrasilAPI / ReceitaWS → ERP (Playwright) → Excel + notificação**
+
+<a href="https://github.com/DeividiLuccasdev/rpa-conciliacao-faturamento/blob/main/docs/demo-robo-rpa.mp4"><img src="https://raw.githubusercontent.com/DeividiLuccasdev/rpa-conciliacao-faturamento/main/docs/demo-capa.jpg" alt="Robô lançando faturas no Contas a Pagar do ERP Full-Stack" width="720"></a>
+
+**Destaques técnicos:**
+
+- Arquitetura em etapas no estilo REFramework: inicialização, obtenção de dados, processamento por transação e encerramento
+- Extração de CNPJ, valor, vencimento e número da nota com Regex; validação dos dígitos verificadores e da situação cadastral, com ReceitaWS de reserva da BrasilAPI
+- Exceção de negócio (registra e segue) separada de exceção de sistema (retry com espera progressiva e navegador reiniciado)
+- **Uma fatura nunca é lançada duas vezes**: trava de instância, reserva atômica dos PDFs, diário de lançamentos gravado antes de mover o arquivo e conciliação quando a resposta do ERP se perde por timeout
+- Os testes de concorrência encontraram e corrigiram uma corrida real do Windows (dois `rename` simultâneos do mesmo arquivo "davam certo")
+- Configuração externa (JSON + `.env`), logs estruturados em `.txt` e `.csv` e vídeo da execução como evidência
+- 27 testes com pytest, incluindo processos e threads disputando os mesmos arquivos
+
+**Stack:** `Python` `Playwright` `pypdf` `Regex` `requests` `openpyxl` `IMAP/SMTP` `Pytest`
+
+🎬 **Vídeo:**  
+https://github.com/DeividiLuccasdev/rpa-conciliacao-faturamento/blob/main/docs/demo-robo-rpa.mp4
+
+💻 **Repositório:**  
+https://github.com/DeividiLuccasdev/rpa-conciliacao-faturamento
+
+---
+
 ### 📸 Controle de Gastos com IA — Full Stack + Inteligência Artificial
 
 Aplicação Full Stack para controle de gastos que utiliza um **modelo de visão (Qwen, via Groq)** para analisar fotos de comprovantes e transformar as informações em dados estruturados.
@@ -115,7 +143,7 @@ https://github.com/DeividiLuccasdev/smartflow-ai
 
 ### 🧾 ERP Full-Stack — Sistema de Gestão Comercial
 
-Sistema completo de gestão comercial para gerenciamento de clientes, produtos, estoque, pedidos e vendas.
+Sistema completo de gestão comercial para gerenciamento de clientes, produtos, estoque, pedidos, vendas e contas a pagar.
 
 Possui autenticação JWT, controle de acesso por perfis e controle transacional de estoque no banco de dados.
 
@@ -126,6 +154,7 @@ Possui autenticação JWT, controle de acesso por perfis e controle transacional
 - Controle de usuários e perfis
 - Gestão de estoque
 - Gestão de pedidos e vendas
+- Contas a pagar com CNPJ validado, bloqueio de nota duplicada pelo índice único e `Idempotency-Key`; é onde o [RPA de Conciliação](https://github.com/DeividiLuccasdev/rpa-conciliacao-faturamento) lança as faturas
 - PostgreSQL com Prisma
 - Containerização com Docker
 - Pipeline CI/CD com GitHub Actions
